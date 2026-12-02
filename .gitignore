@@ -1,0 +1,6 @@
+index_html.js
+node_modules/
+.wrangler/
+.dev.vars
+tests/tokens.json
+tests/*.png

@@ -1,0 +1,17 @@
+{
+  "name": "stint",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/embed-html.mjs",
+    "db:local": "wrangler d1 execute stint --local --file=migrations/0001_user_state.sql",
+    "dev": "wrangler dev --local --port 8788 --var ACCESS_TEAM_DOMAIN:http://127.0.0.1:8799 --var ACCESS_AUD:local-test-aud",
+    "fake-access": "node tests/fake-access.mjs",
+    "test:e2e": "node tests/e2e.cjs http://localhost:8788/",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.0",
+    "wrangler": "^4.170.0"
+  }
+}

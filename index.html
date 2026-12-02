@@ -43,7 +43,7 @@
 body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.35; -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
 button:disabled { opacity: 0.4; cursor: default; }
-input { font: inherit; color: inherit; }
+input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 h1, h2, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
@@ -52,7 +52,7 @@ ul { padding: 0; list-style: none; }
 .top { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
 h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 .sub { color: var(--fg2); font-size: 15px; margin-top: 2px; }
-.sync { color: var(--fg2); font-size: 12px; }
+.sync { color: var(--fg2); font-size: 12px; text-align: right; max-width: 280px; line-height: 1.35; }
 .grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .col { display: grid; gap: 16px; min-width: 0; }
 @media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
@@ -77,6 +77,10 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 .digits.long { font-size: 44px; }
 .who { color: var(--fg2); font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .caption { text-align: center; color: var(--fg2); font-size: 13px; min-height: 18px; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+.timer-actions { display: flex; gap: 8px; align-items: stretch; }
+.timer-actions .main-btn { flex: 1; }
+.reset-btn { height: 50px; padding: 0 18px; border-radius: 999px; background: var(--fill); color: var(--fg); font-size: 15px; font-weight: 600; flex: none; }
+.reset-btn:disabled { opacity: 0.4; }
 .main-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 50px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 600; }
 .main-btn.stop { background: var(--danger-bg); color: var(--danger); }
 
@@ -129,7 +133,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 .meter i { display: block; height: 100%; border-radius: 3px; }
 
 /* log */
-.btns { display: flex; gap: 8px; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 .pill { height: 32px; padding: 0 14px; border-radius: 999px; background: var(--fill); font-size: 14px; font-weight: 600; color: var(--accent); }
 .pill.fill { background: var(--accent); color: var(--on-accent); }
 .lrow { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--sep); }
@@ -142,6 +146,29 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 .copybox { background: var(--fill); border-radius: 12px; padding: 10px; margin-bottom: 8px; display: grid; gap: 8px; }
 .copybox p { color: var(--fg2); font-size: 13px; }
 .copybox textarea { width: 100%; height: 120px; border: 0; border-radius: 8px; background: var(--card); color: var(--fg); padding: 8px; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
+
+/* manual entry sheet: bottom sheet on phones, centered modal on wide screens */
+.sheet-back { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.4); }
+.sheet { width: 100%; max-width: 520px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border-radius: 20px 20px 0 0; padding: 8px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: var(--stub); margin: 0 auto; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sheet-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.sheet-head .pill { height: 36px; }
+.fld { display: grid; gap: 4px; min-width: 0; }
+.fld > span { color: var(--fg2); font-size: 13px; font-weight: 600; }
+.fld input, .fld select { width: 100%; min-width: 0; height: 44px; border: 0; border-radius: 12px; background: var(--fill); padding: 0 12px; font-size: 16px; -webkit-appearance: none; appearance: none; text-align: left; }
+.fld input[type="date"], .fld input[type="time"] { display: block; line-height: 44px; }
+.fld select { background-image: linear-gradient(45deg, transparent 50%, var(--fg2) 50%), linear-gradient(135deg, var(--fg2) 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.sheet .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.sheet .seg button { min-height: 40px; font-size: 14px; }
+.preview { color: var(--fg2); font-size: 13px; font-variant-numeric: tabular-nums; min-height: 18px; }
+.err { background: var(--danger-bg); color: var(--danger); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
+.save-btn { height: 50px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 600; width: 100%; }
+.note { color: var(--fg2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.sheet-open, html.sheet-open body { overflow: hidden; }
+@media (min-width: 560px) { .sheet-back { align-items: center; } .sheet { border-radius: 20px; padding-bottom: 18px; } .grab { display: none; } }
+@media (pointer: coarse) { .icon { width: 40px; height: 40px; } .play { width: 40px; height: 40px; } .confirm { height: 36px; } .pill { height: 36px; } }
 
 .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: calc(100% - 32px); text-align: center; z-index: 20; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
@@ -159,30 +186,22 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 
   <div class="grid">
     <div class="col">
-      <section class="card timer" id="timerCard" aria-label="Timer">
-        <div class="ctrls">
-          <div class="seg" role="group" aria-label="Timer mode">
-            <button type="button" data-act="mode" data-v="pomodoro" aria-pressed="true">Pomodoro</button>
-            <button type="button" data-act="mode" data-v="stopwatch" aria-pressed="false">Stopwatch</button>
-          </div>
-          <div class="seg" id="focusSeg" role="group" aria-label="Focus length">
-            <button type="button" data-act="focus" data-v="15" aria-pressed="false">15m</button>
-            <button type="button" data-act="focus" data-v="25" aria-pressed="true">25m</button>
-            <button type="button" data-act="focus" data-v="50" aria-pressed="false">50m</button>
-          </div>
-        </div>
+      <section class="card timer" id="timerCard" aria-label="Stopwatch">
         <div class="ring">
           <svg viewBox="0 0 240 240" aria-hidden="true">
             <circle class="trk" cx="120" cy="120" r="108"></circle>
             <circle class="arc" id="arc" cx="120" cy="120" r="108" stroke-dasharray="678.584 678.584" stroke-dashoffset="678.584" transform="rotate(-90 120 120)"></circle>
           </svg>
           <div class="center">
-            <div class="digits" id="digits" role="timer">25:00</div>
+            <div class="digits" id="digits" role="timer">0:00:00</div>
             <div class="who" id="who"></div>
           </div>
         </div>
         <p class="caption" id="caption"></p>
-        <button type="button" class="main-btn" id="mainBtn" data-act="main"></button>
+        <div class="timer-actions">
+          <button type="button" class="main-btn" id="mainBtn" data-act="main"></button>
+          <button type="button" class="reset-btn" id="resetBtn" data-act="reset">Reset</button>
+        </div>
       </section>
 
       <section class="card" aria-label="Tasks">
@@ -216,9 +235,13 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
         <div class="card-head">
           <h2>Log</h2>
           <div class="btns">
+            <button type="button" class="pill" id="addEntryBtn">Add entry</button>
             <button type="button" class="pill fill" id="exportBtn">Export CSV</button>
+            <button type="button" class="pill" id="exportJsonBtn">Export JSON</button>
+            <button type="button" class="pill" id="importJsonBtn">Import JSON</button>
           </div>
         </div>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
         <div class="copybox" id="copyBox" hidden>
           <p>Saving files isn't available here. Copy the CSV and paste it into a spreadsheet or a .csv file.</p>
           <textarea id="csvText" readonly aria-label="CSV contents"></textarea>
@@ -234,6 +257,33 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
   </div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet-back" id="sheetBack" hidden>
+  <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" autocomplete="off" novalidate>
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">Add time</h2>
+      <button type="button" class="pill" id="sheetCancel">Cancel</button>
+    </div>
+    <label class="fld"><span>Task</span><select id="fTask"></select></label>
+    <label class="fld"><span>Date</span><input type="date" id="fDate"></label>
+    <div class="seg" id="fModeSeg" role="group" aria-label="How to enter time">
+      <button type="button" data-v="range" aria-pressed="true">Start and end</button>
+      <button type="button" data-v="dur" aria-pressed="false">Duration</button>
+    </div>
+    <div class="row2">
+      <label class="fld"><span>Start time</span><input type="time" id="fStart"></label>
+      <label class="fld" id="fEndWrap"><span>End time</span><input type="time" id="fEnd"></label>
+      <div class="row2" id="fDurWrap" hidden>
+        <label class="fld"><span>Hours</span><input type="number" id="fH" min="0" max="24" step="1" inputmode="numeric" placeholder="0"></label>
+        <label class="fld"><span>Minutes</span><input type="number" id="fM" min="0" max="59" step="1" inputmode="numeric" placeholder="0"></label>
+      </div>
+    </div>
+    <p class="preview" id="fPreview" aria-live="polite"></p>
+    <label class="fld"><span>Note (optional)</span><input type="text" id="fNote" maxlength="200" placeholder="What did you work on?"></label>
+    <p class="err" id="fErr" role="alert" hidden></p>
+    <button type="submit" class="save-btn" id="fSave">Save</button>
+  </form>
+</div>
 
 <script>
 (function () {
@@ -250,51 +300,176 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
   var ICON = {
     play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>',
     stop: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     pen: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     trash: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
 
   /* ---------- state ---------- */
-  function normalize(o) {
-    var d = { v: 1, tasks: [], sessions: [], running: null, selected: null, mode: 'pomodoro', focusMin: 25 };
+  /* ---------- timer engine (tested) ---------- */
+  function clockOf(o, tnow) {
+    var startedAt = null, accumulatedMs = 0;
     if (o && typeof o === 'object') {
-      if (Array.isArray(o.tasks)) d.tasks = o.tasks.filter(function (t) { return t && t.id && typeof t.name === 'string'; }).map(function (t) { return { id: String(t.id), name: t.name.slice(0, 60), c: Number.isInteger(t.c) ? ((t.c % 8) + 8) % 8 : 0 }; });
-      if (Array.isArray(o.sessions)) d.sessions = o.sessions.filter(function (s) { return s && isFinite(s.start) && isFinite(s.end) && s.end > s.start; }).map(function (s) { return { id: String(s.id || uid()), taskId: String(s.taskId || ''), name: String(s.name || 'Task').slice(0, 60), start: +s.start, end: +s.end }; });
-      if (o.running && isFinite(o.running.start) && o.running.start <= Date.now() + 60000) d.running = { taskId: String(o.running.taskId), start: +o.running.start };
-      d.selected = o.selected && d.tasks.some(function (t) { return t.id === o.selected; }) ? o.selected : null;
-      if (o.mode === 'stopwatch' || o.mode === 'pomodoro') d.mode = o.mode;
-      if ([15, 25, 50].indexOf(o.focusMin) >= 0) d.focusMin = o.focusMin;
+      if (isFinite(o.accumulatedMs) && o.accumulatedMs > 0) accumulatedMs = Math.floor(+o.accumulatedMs);
+      if (o.startedAt != null && isFinite(o.startedAt) && +o.startedAt <= (tnow || Date.now()) + 60000) startedAt = +o.startedAt;
     }
-    if (d.running && !d.tasks.some(function (t) { return t.id === d.running.taskId; })) d.running = null;
+    return { startedAt: startedAt, accumulatedMs: accumulatedMs };
+  }
+  function elapsedOf(c, t) {
+    if (!c) return 0;
+    return (c.accumulatedMs || 0) + (c.startedAt ? Math.max(0, t - c.startedAt) : 0);
+  }
+  function migrateStandaloneStopwatch(d, tnow) {
+    var sw = d.stopwatch || { startedAt: null, accumulatedMs: 0 };
+    var elapsed = elapsedOf(sw, tnow);
+    var hasTime = !!(sw.startedAt || sw.accumulatedMs);
+    d.stopwatch = { startedAt: null, accumulatedMs: 0 };
+    if (!hasTime) return 'none';
+    var target = d.selected ? d.tasks.filter(function (t) { return t.id === d.selected; })[0] : null;
+    if (!target) {
+      d.stopwatch = sw;
+      return 'kept';
+    }
+    var taskBusy = !!(target.startedAt || target.accumulatedMs);
+    if (!taskBusy) {
+      target.accumulatedMs = sw.accumulatedMs || 0;
+      target.startedAt = sw.startedAt;
+      return 'attached';
+    }
+    if (elapsed >= 1000) {
+      d.sessions.push({ id: uid(), taskId: target.id, name: target.name, start: tnow - elapsed, end: tnow });
+      return 'logged';
+    }
+    return 'dropped-short';
+  }
+  function normalize(o) {
+    var tnow = Date.now();
+    var d = { v: 1, tasks: [], sessions: [], selected: null, stopwatch: { startedAt: null, accumulatedMs: 0 } };
+    if (o && typeof o === 'object') {
+      if (Array.isArray(o.tasks)) d.tasks = o.tasks.filter(function (t) { return t && t.id && typeof t.name === 'string'; }).map(function (t) {
+        var ck = clockOf(t, tnow);
+        return { id: String(t.id), name: t.name.slice(0, 60), c: Number.isInteger(t.c) ? ((t.c % 8) + 8) % 8 : 0, startedAt: ck.startedAt, accumulatedMs: ck.accumulatedMs };
+      });
+      if (Array.isArray(o.sessions)) d.sessions = o.sessions.filter(function (s) { return s && isFinite(s.start) && isFinite(s.end) && s.end > s.start; }).map(function (s) {
+        var row = { id: String(s.id || uid()), taskId: String(s.taskId || ''), name: String(s.name || 'Task').slice(0, 60), start: +s.start, end: +s.end };
+        if (s.mode) row.mode = String(s.mode);
+        var n = typeof s.note === 'string' ? s.note.trim().slice(0, 200) : '';
+        if (n) row.note = n;
+        return row;
+      });
+      d.selected = o.selected && d.tasks.some(function (t) { return t.id === o.selected; }) ? o.selected : null;
+      if (o.running && isFinite(o.running.start) && o.running.start <= tnow + 60000) {
+        var rt = d.tasks.filter(function (t) { return t.id === String(o.running.taskId); })[0];
+        if (rt && !rt.startedAt) rt.startedAt = +o.running.start;
+      }
+      d.stopwatch = clockOf(o.stopwatch, tnow);
+    }
     if (!d.selected && d.tasks.length) d.selected = d.tasks[0].id;
+    migrateStandaloneStopwatch(d, tnow);
     return d;
   }
+  /* ---------- end timer engine ---------- */
   function starter() { return normalize({ tasks: [{ id: uid(), name: 'Project work', c: 0 }, { id: uid(), name: 'Email & admin', c: 1 }] }); }
   function loadLocal() {
     try { var r = localStorage.getItem(KEY); if (r) { var o = JSON.parse(r); if (o && Array.isArray(o.tasks)) return normalize(o); } } catch (e) {}
     return starter();
   }
   var S = loadLocal();
-  var dbDoc = null, dlNS = null, writing = false, dirty = false, lastWritten = '', seeded = false;
-  var editingId = null, confirmKey = null, confirmTimer = 0, logLimit = 30, lastRound = -1, lastP = 0, tickN = 0;
+  var syncEmail = '';
+  var syncTimer = 0, syncInFlight = false, syncPending = false, lastPushed = '';
+  var editingId = null, confirmKey = null, confirmTimer = 0, logLimit = 30, lastP = 0, tickN = 0;
   var baseToday = 0, baseWeek = 0;
 
   function setSync(k) {
-    $('sync').textContent = k === 'cloud' ? 'Saved to your account' : k === 'error' ? 'Sync failed. Saved in this browser.' : 'Saved in this browser';
+    var el = $('sync');
+    if (k === 'syncing') el.textContent = 'Syncing…';
+    else if (k === 'cloud') el.textContent = syncEmail ? ('Saved to ' + syncEmail) : 'Saved to your account';
+    else if (k === 'error') el.textContent = 'Offline — saved locally';
+    else el.textContent = 'Saved in this browser';
+  }
+  function isDefaultLocal(o) {
+    if (!o || typeof o !== 'object') return true;
+    if (o.running) return false;
+    if (o.stopwatch && (o.stopwatch.startedAt || o.stopwatch.accumulatedMs)) return false;
+    if (Array.isArray(o.sessions) && o.sessions.length) return false;
+    var tasks = Array.isArray(o.tasks) ? o.tasks : [];
+    if (tasks.length > 2) return false;
+    var allowed = { 'Project work': 1, 'Email & admin': 1 };
+    for (var i = 0; i < tasks.length; i++) {
+      if (!allowed[tasks[i] && tasks[i].name]) return false;
+      if (tasks[i] && (tasks[i].startedAt || tasks[i].accumulatedMs)) return false;
+    }
+    return true;
   }
   function persist() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-    if (dbDoc) { dirty = true; flush(); }
+    queueSync();
   }
-  function flush() {
-    if (writing || !dirty || !dbDoc) return;
-    writing = true; dirty = false;
-    var json = JSON.stringify(S);
-    dbDoc.set(JSON.parse(json)).then(function () { lastWritten = json; setSync('cloud'); }, function () { setSync('error'); }).then(function () { writing = false; if (dirty) flush(); });
+  function queueSync() {
+    syncPending = true;
+    setSync('syncing');
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(flushSync, 300);
+  }
+  function flushSync() {
+    if (syncInFlight) { syncPending = true; return; }
+    if (!syncPending) return;
+    syncPending = false;
+    var body = JSON.stringify(S);
+    if (body === lastPushed) { setSync('cloud'); return; }
+    syncInFlight = true;
+    fetch('/api/state', {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: body,
+      credentials: 'same-origin',
+      keepalive: true
+    }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; }, function () { return { ok: false, j: null }; });
+    }).then(function (x) {
+      if (x.ok && x.j && x.j.ok) {
+        lastPushed = body;
+        if (x.j.email) syncEmail = x.j.email;
+        setSync('cloud');
+      } else {
+        setSync('error');
+      }
+    }).catch(function () {
+      setSync('error');
+    }).then(function () {
+      syncInFlight = false;
+      if (syncPending) flushSync();
+    });
+  }
+  function bootCloud() {
+    setSync('syncing');
+    fetch('/api/state', { credentials: 'same-origin' }).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, j: j }; }, function () { return { ok: false, j: null }; });
+    }).then(function (x) {
+      if (!x.ok || !x.j || !x.j.ok) { setSync('error'); return; }
+      if (x.j.email) syncEmail = x.j.email;
+      if (x.j.state && typeof x.j.state === 'object') {
+        var next = normalize(x.j.state);
+        lastPushed = JSON.stringify(next);
+        if (JSON.stringify(next) !== JSON.stringify(S)) {
+          S = next;
+          try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+          renderAll();
+        }
+        setSync('cloud');
+        return;
+      }
+      if (!isDefaultLocal(S)) {
+        queueSync();
+        return;
+      }
+      setSync('cloud');
+    }).catch(function () { setSync('error'); });
   }
 
   /* ---------- time helpers ---------- */
-  var now = function () { return Date.now(); };
+  function now() { return Date.now(); }
   function dayRange(offset) {
     var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - offset);
     var s = d.getTime(); var e = new Date(d); e.setDate(e.getDate() + 1);
@@ -312,35 +487,28 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     var s = Math.floor(ms / 1000);
     return Math.floor(s / 3600) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
   }
-  function fmtClock(ms) {
-    var s = Math.max(0, Math.ceil(ms / 1000));
-    return pad(Math.floor(s / 60)) + ':' + pad(s % 60);
-  }
   function taskMap() { var m = {}; S.tasks.forEach(function (t) { m[t.id] = t; }); return m; }
   function taskById(id) { return S.tasks.filter(function (t) { return t.id === id; })[0] || null; }
   function sessionName(s, tm) { var t = (tm || taskMap())[s.taskId]; return t ? t.name : s.name; }
   function allSessions() {
-    var a = S.sessions.slice();
-    if (S.running) a.push({ taskId: S.running.taskId, start: S.running.start, end: now() });
+    var a = S.sessions.slice(), t = now();
+    S.tasks.forEach(function (task) {
+      if (task.startedAt) a.push({ taskId: task.id, start: task.startedAt, end: t });
+    });
     return a;
   }
-
-  /* ---------- sound and toast ---------- */
-  var ac = null;
-  function prime() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }
-  function chime() {
-    try {
-      prime(); var t = ac.currentTime;
-      [880, 1175].forEach(function (f, i) {
-        var o = ac.createOscillator(), g = ac.createGain();
-        o.type = 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(0, t + i * 0.18);
-        g.gain.linearRampToValueAtTime(0.18, t + i * 0.18 + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.18 + 0.6);
-        o.connect(g); g.connect(ac.destination); o.start(t + i * 0.18); o.stop(t + i * 0.18 + 0.65);
-      });
-    } catch (e) {}
+  function logOpenSegment(task, end) {
+    var dur = end - task.startedAt;
+    if (dur >= 1000) {
+      S.sessions.push({ id: uid(), taskId: task.id, name: task.name, start: task.startedAt, end: end });
+      task.accumulatedMs = (task.accumulatedMs || 0) + dur;
+      return 'logged';
+    }
+    task.accumulatedMs = (task.accumulatedMs || 0) + Math.max(0, dur);
+    return dur > 0 ? 'short' : 'none';
   }
+
+  /* ---------- toast ---------- */
   var toastT = 0;
   function toast(msg) {
     var el = $('toast'); el.textContent = msg; el.classList.add('on');
@@ -349,26 +517,35 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 
   /* ---------- actions ---------- */
   function startTask(id) {
-    if (S.running) { if (S.running.taskId === id) return; stopTimer(true); }
-    S.selected = id; S.running = { taskId: id, start: now() }; lastRound = -1;
-    prime(); persist(); renderAll();
+    var t = taskById(id); if (!t) return;
+    S.selected = id;
+    if (!t.startedAt) t.startedAt = now();
+    persist(); renderAll();
   }
-  function stopTimer(skipRender) {
-    var r = S.running; if (!r) return;
-    var end = now();
-    if (end - r.start >= 1000) {
-      var t = taskById(r.taskId);
-      S.sessions.push({ id: uid(), taskId: r.taskId, name: t ? t.name : 'Task', start: r.start, end: end });
-    } else { toast('Under a second, not logged'); }
-    S.running = null; lastRound = -1; persist();
+  function pauseTask(id, skipRender) {
+    var t = taskById(id); if (!t || !t.startedAt) return;
+    var result = logOpenSegment(t, now());
+    t.startedAt = null;
+    if (result === 'short') toast('Under a second, not logged');
+    persist();
     if (!skipRender) renderAll();
+  }
+  function resetTask(id) {
+    var t = taskById(id); if (!t) return;
+    if (t.startedAt) {
+      var result = logOpenSegment(t, now());
+      t.startedAt = null;
+      if (result === 'short') toast('Under a second, not logged');
+    }
+    t.accumulatedMs = 0;
+    persist(); renderAll();
   }
   function addTask(name) {
     name = name.trim(); if (!name) return;
     var used = S.tasks.map(function (t) { return t.c; }), c = 0;
     while (c < 8 && used.indexOf(c) >= 0) c++;
     if (c === 8) c = S.tasks.length % 8;
-    var t = { id: uid(), name: name.slice(0, 60), c: c };
+    var t = { id: uid(), name: name.slice(0, 60), c: c, startedAt: null, accumulatedMs: 0 };
     S.tasks.push(t); if (!S.selected) S.selected = t.id;
     persist(); renderAll();
   }
@@ -377,25 +554,24 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     confirmTimer = setTimeout(function () { confirmKey = null; renderTasks(); renderLog(); }, 3000);
   }
   function deleteTask(id) {
-    if (S.running && S.running.taskId === id) stopTimer(true);
-    S.tasks = S.tasks.filter(function (t) { return t.id !== id; });
+    var t = taskById(id);
+    if (t && t.startedAt) pauseTask(id, true);
+    S.tasks = S.tasks.filter(function (task) { return task.id !== id; });
     if (S.selected === id) S.selected = S.tasks.length ? S.tasks[0].id : null;
     confirmKey = null; persist(); renderAll();
   }
 
   /* ---------- render ---------- */
   function renderTimer() {
-    var run = !!S.running;
-    var t = taskById(run ? S.running.taskId : S.selected);
+    var t = taskById(S.selected);
+    var run = !!(t && t.startedAt);
     var card = $('timerCard');
     card.style.setProperty('--task', t ? 'var(--c' + t.c + ')' : 'var(--accent)');
-    card.querySelectorAll('[data-act="mode"]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === S.mode)); });
-    card.querySelectorAll('[data-act="focus"]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === S.focusMin)); });
-    $('focusSeg').hidden = S.mode !== 'pomodoro';
     var mb = $('mainBtn');
-    mb.innerHTML = run ? ICON.stop + '<span>Stop</span>' : ICON.play + '<span>Start</span>';
+    mb.innerHTML = run ? ICON.pause + '<span>Pause</span>' : ICON.play + '<span>Start</span>';
     mb.classList.toggle('stop', run);
-    mb.disabled = !run && !t;
+    mb.disabled = !t;
+    $('resetBtn').disabled = !(t && (t.startedAt || t.accumulatedMs));
     $('who').textContent = t ? t.name : 'Add a task to begin';
   }
   function taskTodayBase(id) {
@@ -407,7 +583,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     $('taskCount').textContent = S.tasks.length ? S.tasks.length + (S.tasks.length === 1 ? ' task' : ' tasks') : '';
     if (!S.tasks.length) { $('taskList').innerHTML = '<li class="empty">No tasks yet. Add one above to start tracking.</li>'; return; }
     $('taskList').innerHTML = S.tasks.map(function (t) {
-      var run = S.running && S.running.taskId === t.id, sel = S.selected === t.id;
+      var run = !!t.startedAt, sel = S.selected === t.id;
       var base = taskTodayBase(t.id);
       var small = '<small data-live-task="' + t.id + '" data-base="' + base + '"></small>';
       var left = editingId === t.id
@@ -417,7 +593,8 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
         ? '<button type="button" class="confirm" data-act="del-task">Delete</button>'
         : '<button type="button" class="icon" data-act="del-task" aria-label="Delete ' + esc(t.name) + '">' + ICON.trash + '</button>';
       return '<li class="task' + (sel ? ' sel' : '') + (run ? ' run' : '') + '" data-id="' + t.id + '">' + left +
-        '<button type="button" class="play" data-act="toggle" aria-label="' + (run ? 'Stop ' : 'Start ') + esc(t.name) + '">' + (run ? ICON.stop : ICON.play) + '</button>' +
+        '<button type="button" class="play" data-act="toggle" aria-label="' + (run ? 'Pause ' : 'Start ') + esc(t.name) + '">' + (run ? ICON.pause : ICON.play) + '</button>' +
+        '<button type="button" class="icon" data-act="add-time" aria-label="Add time to ' + esc(t.name) + '">' + ICON.plus + '</button>' +
         '<button type="button" class="icon" data-act="rename" aria-label="Rename ' + esc(t.name) + '">' + ICON.pen + '</button>' + del + '</li>';
     }).join('');
     if (editingId) { var inp = $('renameInput'); if (inp) { inp.focus(); inp.select(); } }
@@ -460,7 +637,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     var tr = dayRange(0), wr = [dayRange(6)[0], tr[1]], sessToday = 0;
     baseToday = 0; baseWeek = 0;
     S.sessions.forEach(function (s) { baseToday += overlap(s, tr); baseWeek += overlap(s, wr); if (s.start >= tr[0] && s.start < tr[1]) sessToday++; });
-    if (S.running && S.running.start >= tr[0]) sessToday++;
+    S.tasks.forEach(function (task) { if (task.startedAt && task.startedAt >= tr[0]) sessToday++; });
     $('statSessions').textContent = String(sessToday);
     $('todayLabel').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
   }
@@ -468,7 +645,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     var tm = taskMap();
     var list = S.sessions.slice().sort(function (a, b) { return b.start - a.start; });
     $('exportBtn').disabled = !list.length;
-    if (!list.length) { $('logList').innerHTML = '<li class="empty">No sessions yet. Start a task, then stop it to see it here.</li>'; $('moreBtn').hidden = true; return; }
+    if (!list.length) { $('logList').innerHTML = '<li class="empty">No sessions yet. Start a task, then pause it, or use Add entry to log time by hand.</li>'; $('moreBtn').hidden = true; return; }
     var tf = { hour: 'numeric', minute: '2-digit' };
     $('logList').innerHTML = list.slice(0, logLimit).map(function (s) {
       var t = tm[s.taskId], a = new Date(s.start), b = new Date(s.end);
@@ -476,7 +653,8 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
         ? '<button type="button" class="confirm" data-act="del-session">Delete</button>'
         : '<button type="button" class="icon" data-act="del-session" aria-label="Delete this entry">' + ICON.trash + '</button>';
       return '<li class="lrow" data-sid="' + s.id + '"><i class="dot" style="background:' + (t ? 'var(--c' + t.c + ')' : 'var(--stub)') + '"></i><div class="ltx"><b>' + esc(sessionName(s, tm)) + '</b><small>' +
-        a.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + a.toLocaleTimeString([], tf) + ' to ' + b.toLocaleTimeString([], tf) + '</small></div><span class="dur">' + fmtShort(s.end - s.start) + '</span>' + del + '</li>';
+        a.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + a.toLocaleTimeString([], tf) + ' to ' + b.toLocaleTimeString([], tf) + '</small>' + (s.note ? '<span class="note">' + esc(s.note) + '</span>' : '') + '</div><span class="dur">' + fmtShort(s.end - s.start) + '</span>' +
+        '<button type="button" class="icon" data-act="edit-session" aria-label="Edit this entry">' + ICON.pen + '</button>' + del + '</li>';
     }).join('');
     $('moreBtn').hidden = list.length <= logLimit;
   }
@@ -492,37 +670,137 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     lastP = p;
   }
   function tick() {
-    var t = now(), run = S.running, el = run ? t - run.start : 0, text, p, cap;
-    if (S.mode === 'pomodoro') {
-      var f = S.focusMin * 60000;
-      var inRound = el % f, round = Math.floor(el / f);
-      text = run ? fmtClock(f - inRound) : fmtClock(f);
-      p = run ? inRound / f : 0;
-      cap = run ? 'Round ' + (round + 1) + ' · ' + fmtShort(el) + ' elapsed' : S.focusMin + ' minute focus rounds';
-      if (run) {
-        if (lastRound < 0) lastRound = round;
-        else if (round > lastRound) { lastRound = round; chime(); toast(S.focusMin + ' minutes done. Keep going or take a break.'); }
-      }
-    } else {
-      text = fmtHMS(el);
-      p = run ? (el % 3600000) / 3600000 : 0;
-      cap = run ? 'Started ' + new Date(run.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Ring completes every hour';
-    }
+    var t = now(), text, p, cap;
+    var task = taskById(S.selected);
+    var el = task ? elapsedOf(task, t) : 0;
+    var run = !!(task && task.startedAt);
+    text = fmtHMS(el);
+    p = el > 0 ? (el % 3600000) / 3600000 : 0;
+    cap = run ? 'Running · ' + fmtShort(el) : (el ? 'Paused · ' + fmtShort(el) : 'Ring completes every hour');
     var dg = $('digits');
     if (dg.textContent !== text) dg.textContent = text;
     dg.classList.toggle('long', text.length > 5);
     if ($('caption').textContent !== cap) $('caption').textContent = cap;
     setArc(p);
-    var xT = 0, xW = 0;
-    if (run) { var s = { start: run.start, end: t }; var tr = dayRange(0); xT = overlap(s, tr); xW = overlap(s, [dayRange(6)[0], tr[1]]); }
+    var xT = 0, xW = 0, tr = dayRange(0), wr = [dayRange(6)[0], tr[1]];
+    S.tasks.forEach(function (task) {
+      if (!task.startedAt) return;
+      var s = { start: task.startedAt, end: t };
+      xT += overlap(s, tr);
+      xW += overlap(s, wr);
+    });
     $('statToday').textContent = fmtShort(baseToday + xT);
     $('statWeek').textContent = fmtShort(baseWeek + xW);
     document.querySelectorAll('[data-live-task]').forEach(function (n) {
-      var ms = +n.dataset.base + (run && run.taskId === n.dataset.liveTask ? xT : 0);
+      var task = taskById(n.dataset.liveTask);
+      var extra = (task && task.startedAt) ? overlap({ start: task.startedAt, end: t }, tr) : 0;
+      var ms = +n.dataset.base + extra;
       var txt = ms >= 1000 ? fmtShort(ms) + ' today' : 'Not started today';
       if (n.textContent !== txt) n.textContent = txt;
     });
     if (++tickN % 40 === 0) renderDash();
+  }
+
+  /* ---------- manual entries: add and edit ---------- */
+  var MAX_ENTRY = 24 * 3600000;
+  var sheetFor = null, sheetMode = 'range', sheetOpener = null;
+  function hm(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function parseAt(dateStr, timeStr) {
+    var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || ''), t = /^(\d{2}):(\d{2})/.exec(timeStr || '');
+    if (!d || !t) return NaN;
+    var ms = new Date(+d[1], +d[2] - 1, +d[3], +t[1], +t[2], 0, 0).getTime();
+    return ms;
+  }
+  // Reads the form and returns { ok, start, end, taskId, note } or { error }.
+  function readSheet() {
+    var taskId = $('fTask').value, date = $('fDate').value, startStr = $('fStart').value;
+    var edit = sheetFor ? S.sessions.filter(function (x) { return x.id === sheetFor; })[0] : null;
+    if (sheetFor && !edit) return { error: 'This entry no longer exists. Close and try again.' };
+    if (!taskById(taskId)) return { error: 'Pick a task.' };
+    if (!date) return { error: 'Pick a date.' };
+    if (!startStr) return { error: 'Pick a start time.' };
+    var start = parseAt(date, startStr), end;
+    if (isNaN(start)) return { error: 'That date or start time is not valid.' };
+    if (edit && startStr === hm(edit.start) && date === ymd(new Date(edit.start))) start = edit.start; // keep original seconds
+    if (sheetMode === 'range') {
+      if (!$('fEnd').value) return { error: 'Pick an end time.' };
+      end = parseAt(date, $('fEnd').value);
+      if (isNaN(end)) return { error: 'That end time is not valid.' };
+      if (edit && $('fEnd').value === hm(edit.end) && date === ymd(new Date(edit.end))) end = edit.end;
+      if (end <= start) return { error: 'End time must be after the start time. For an entry that runs past midnight, use Duration.' };
+    } else {
+      var h = $('fH').value.trim() === '' ? 0 : Number($('fH').value), m = $('fM').value.trim() === '' ? 0 : Number($('fM').value);
+      if (!isFinite(h) || !isFinite(m) || h < 0 || m < 0) return { error: 'Duration cannot be negative.' };
+      if (h % 1 || m % 1) return { error: 'Use whole hours and minutes.' };
+      if (h * 60 + m <= 0) return { error: 'Duration must be longer than zero.' };
+      end = start + (h * 60 + m) * 60000;
+    }
+    if (end - start > MAX_ENTRY) return { error: 'An entry can be at most 24 hours.' };
+    if (end > now()) return { error: "The end time can't be in the future." };
+    var t = now(), clash = S.tasks.filter(function (k) { return k.startedAt && start < t && end > k.startedAt; })[0];
+    if (clash) return { error: 'This overlaps ' + clash.name + ', which has been running since ' + new Date(clash.startedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. Pause it first, or end this entry before then.' };
+    return { ok: true, start: start, end: end, taskId: taskId, note: $('fNote').value.trim().slice(0, 200) };
+  }
+  function updatePreview() {
+    var r = readSheet(), el = $('fPreview'), er = $('fErr');
+    er.hidden = true;
+    el.textContent = r.ok ? 'Duration: ' + fmtShort(r.end - r.start) + ' · ' + new Date(r.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' to ' + new Date(r.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+  }
+  function setSheetMode(m) {
+    sheetMode = m;
+    $('fModeSeg').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === m)); });
+    $('fEndWrap').hidden = m !== 'range'; $('fDurWrap').hidden = m !== 'dur';
+  }
+  function openSheet(sessionId, taskId) {
+    if (!S.tasks.length) { toast('Add a task first'); return; }
+    var edit = sessionId ? S.sessions.filter(function (x) { return x.id === sessionId; })[0] : null;
+    if (sessionId && !edit) return;
+    sheetFor = edit ? edit.id : null; sheetOpener = document.activeElement;
+    $('sheetTitle').textContent = edit ? 'Edit entry' : 'Add time';
+    $('fSave').textContent = edit ? 'Save changes' : 'Save entry';
+    var opts = S.tasks.map(function (t) { return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join('');
+    $('fTask').innerHTML = opts;
+    $('fTask').value = edit ? (taskById(edit.taskId) ? edit.taskId : S.tasks[0].id) : (taskId || S.selected || S.tasks[0].id);
+    var today = ymd(new Date());
+    $('fDate').max = today;
+    if (edit) {
+      $('fDate').value = ymd(new Date(edit.start)); $('fStart').value = hm(edit.start); $('fEnd').value = hm(edit.end);
+      $('fNote').value = edit.note || '';
+      var mins = Math.round((edit.end - edit.start) / 60000);
+      $('fH').value = String(Math.floor(mins / 60)); $('fM').value = String(mins % 60);
+    } else {
+      var n = new Date(); n.setSeconds(0, 0);
+      var e = n.getTime(), st = Math.max(e - 3600000, dayRange(0)[0]);
+      $('fDate').value = today; $('fEnd').value = hm(e); $('fStart').value = hm(st);
+      $('fNote').value = ''; $('fH').value = ''; $('fM').value = '';
+    }
+    setSheetMode(edit && ymd(new Date(edit.start)) !== ymd(new Date(edit.end)) ? 'dur' : 'range'); // entries that cross midnight edit by duration
+    $('fErr').hidden = true; updatePreview();
+    $('sheetBack').hidden = false; document.documentElement.classList.add('sheet-open');
+    $('fTask').focus();
+  }
+  function closeSheet() {
+    if ($('sheetBack').hidden) return;
+    $('sheetBack').hidden = true; document.documentElement.classList.remove('sheet-open'); sheetFor = null;
+    if (sheetOpener && sheetOpener.focus && document.body.contains(sheetOpener)) { try { sheetOpener.focus(); } catch (e) {} }
+    sheetOpener = null;
+  }
+  function saveSheet() {
+    var r = readSheet();
+    if (!r.ok) { $('fErr').textContent = r.error; $('fErr').hidden = false; return; }
+    var t = taskById(r.taskId);
+    if (sheetFor) {
+      var s = S.sessions.filter(function (x) { return x.id === sheetFor; })[0];
+      s.taskId = r.taskId; s.name = t.name; s.start = r.start; s.end = r.end;
+      if (r.note) s.note = r.note; else delete s.note;
+    } else {
+      var x = { id: uid(), taskId: r.taskId, name: t.name, start: r.start, end: r.end };
+      if (r.note) x.note = r.note;
+      S.sessions.push(x);
+    }
+    var was = sheetFor;
+    persist(); closeSheet(); renderAll();
+    toast((was ? 'Entry updated: ' : 'Added ') + fmtShort(r.end - r.start) + ' to ' + t.name);
   }
 
   /* ---------- CSV ---------- */
@@ -533,33 +811,80 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
   }
   function buildCsv() {
     var tm = taskMap();
-    var rows = [['Date', 'Task', 'Start', 'End', 'Duration (h:mm:ss)', 'Minutes']];
+    var rows = [['Date', 'Task', 'Start', 'End', 'Duration (h:mm:ss)', 'Minutes', 'Note']];
     S.sessions.slice().sort(function (a, b) { return a.start - b.start; }).forEach(function (s) {
       var a = new Date(s.start), b = new Date(s.end);
-      rows.push([ymd(a), sessionName(s, tm), ymd(a) + ' ' + hms24(a), ymd(b) + ' ' + hms24(b), fmtHMS(s.end - s.start), ((s.end - s.start) / 60000).toFixed(2)]);
+      rows.push([ymd(a), sessionName(s, tm), ymd(a) + ' ' + hms24(a), ymd(b) + ' ' + hms24(b), fmtHMS(s.end - s.start), ((s.end - s.start) / 60000).toFixed(2), s.note || '']);
     });
     return '﻿' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
   }
   function showCopy(csv) { $('csvText').value = csv; $('copyBox').hidden = false; }
+  function downloadBlob(filename, text, mime) {
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+  }
   function exportCsv() {
     if (!S.sessions.length) { toast('No sessions to export yet'); return; }
     var csv = buildCsv();
-    if (!dlNS) { showCopy(csv); return; }
-    dlNS.save({ filename: 'stint-log-' + ymd(new Date()) + '.csv', data: csv }).then(function () { toast('CSV saved'); }, function (e) {
-      if (e && e.code === 'declined') return;
-      if (e && e.code === 'rate_limited') { toast('Try again in a moment'); return; }
+    try {
+      downloadBlob('stint-log-' + ymd(new Date()) + '.csv', csv, 'text/csv;charset=utf-8');
+      toast('CSV downloaded');
+    } catch (e) {
       showCopy(csv);
-    });
+    }
+  }
+  function exportJson() {
+    try {
+      downloadBlob('stint-v1-' + ymd(new Date()) + '.json', JSON.stringify(S, null, 2), 'application/json');
+      toast('JSON downloaded');
+    } catch (e) {
+      toast('Could not download JSON');
+    }
+  }
+  function applyImported(obj) {
+    if (!obj || typeof obj !== 'object' || !Array.isArray(obj.tasks)) {
+      toast('That file is not a Stint backup');
+      return;
+    }
+    var next = normalize(obj);
+    if (S.sessions.length && !window.confirm('Replace the log on this device and in the cloud with the imported backup?')) return;
+    S = next;
+    lastPushed = '';
+    persist();
+    renderAll();
+    toast('Backup imported');
+  }
+  function importJsonFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { applyImported(JSON.parse(String(reader.result || ''))); }
+      catch (e) { toast('Could not read that JSON file'); }
+    };
+    reader.onerror = function () { toast('Could not read that JSON file'); };
+    reader.readAsText(file);
   }
 
   /* ---------- events ---------- */
   $('timerCard').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
     var a = b.dataset.act;
-    if (a === 'mode') { S.mode = b.dataset.v; lastRound = -1; persist(); renderTimer(); tick(); }
-    else if (a === 'focus') { S.focusMin = +b.dataset.v; lastRound = -1; persist(); renderTimer(); tick(); }
-    else if (a === 'main') {
-      if (S.running) stopTimer(); else if (S.selected) startTask(S.selected);
+    if (a === 'main') {
+      if (S.selected) {
+        var cur = taskById(S.selected);
+        if (cur && cur.startedAt) pauseTask(cur.id); else startTask(S.selected);
+      }
+    }
+    else if (a === 'reset') {
+      if (S.selected) resetTask(S.selected);
     }
   });
   $('addForm').addEventListener('submit', function (e) {
@@ -571,7 +896,8 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     var li = b.closest('.task'); var id = li && li.dataset.id; if (!id) return;
     var a = b.dataset.act;
     if (a === 'pick') { S.selected = id; persist(); renderTimer(); renderTasks(); tick(); }
-    else if (a === 'toggle') { if (S.running && S.running.taskId === id) stopTimer(); else startTask(id); }
+    else if (a === 'toggle') { var cur = taskById(id); if (cur && cur.startedAt) pauseTask(id); else startTask(id); }
+    else if (a === 'add-time') { openSheet(null, id); }
     else if (a === 'rename') { editingId = id; renderTasks(); }
     else if (a === 'del-task') { if (confirmKey === 't:' + id) deleteTask(id); else { askConfirm('t:' + id); renderTasks(); } }
   });
@@ -589,15 +915,32 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
   });
   $('taskList').addEventListener('focusout', function (e) { if (e.target.id === 'renameInput') commitRename(true); });
   $('logList').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act="del-session"]'); if (!b) return;
+    var b = e.target.closest('[data-act]'); if (!b) return;
     var li = b.closest('.lrow'); var id = li && li.dataset.sid; if (!id) return;
+    if (b.dataset.act === 'edit-session') { openSheet(id); return; }
+    if (b.dataset.act !== 'del-session') return;
     if (confirmKey === 's:' + id) {
       S.sessions = S.sessions.filter(function (s) { return s.id !== id; });
       confirmKey = null; persist(); renderAll();
     } else { askConfirm('s:' + id); renderLog(); }
   });
+  $('addEntryBtn').addEventListener('click', function () { openSheet(null); });
+  $('sheet').addEventListener('submit', function (e) { e.preventDefault(); saveSheet(); });
+  $('sheet').addEventListener('input', updatePreview);
+  $('sheet').addEventListener('change', updatePreview);
+  $('fModeSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; setSheetMode(b.dataset.v); updatePreview(); });
+  $('sheetCancel').addEventListener('click', closeSheet);
+  $('sheetBack').addEventListener('click', function (e) { if (e.target === $('sheetBack')) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
   $('moreBtn').addEventListener('click', function () { logLimit += 30; renderLog(); });
   $('exportBtn').addEventListener('click', exportCsv);
+  $('exportJsonBtn').addEventListener('click', exportJson);
+  $('importJsonBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (f) importJsonFile(f);
+  });
   $('closeCopy').addEventListener('click', function () { $('copyBox').hidden = true; });
   $('copyBtn').addEventListener('click', function () {
     var ta = $('csvText');
@@ -606,34 +949,9 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
   });
 
   /* ---------- boot ---------- */
-  renderAll(); setSync('local');
+  renderAll();
   setInterval(tick, 500);
-
-  function connect() {
-    var c = window.claude; if (!c || !c.use) return;
-    Promise.resolve(c.use('downloads')).then(function (d) { dlNS = d || null; }, function () {});
-    Promise.all([Promise.resolve(c.use('db')).catch(function () { return null; }), Promise.resolve(c.use('user')).catch(function () { return null; })]).then(function (r) {
-      var db = r[0], user = r[1]; if (!db || !user) return null;
-      return Promise.resolve(user.id()).then(function (id) {
-        if (!id) return;
-        dbDoc = db.doc('data/users/' + id + '/state');
-        dbDoc.onSnapshot(function (snap) {
-          if (snap.metadata.hasPendingWrites || writing || dirty) return;
-          if (!snap.exists) { if (!seeded) { seeded = true; dirty = true; flush(); } return; }
-          setSync('cloud');
-          var d = JSON.parse(JSON.stringify(snap.data())), json = JSON.stringify(d);
-          if (json === lastWritten || editingId) return;
-          lastWritten = json;
-          var next = normalize(d);
-          if (JSON.stringify(next) === JSON.stringify(S)) return;
-          S = next; lastRound = -1;
-          try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
-          renderAll();
-        }, function () { setSync('error'); });
-      });
-    }).catch(function () {});
-  }
-  connect();
+  bootCloud();
 })();
 </script>
 

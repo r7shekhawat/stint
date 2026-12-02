@@ -1,0 +1,23 @@
+name = "stint"
+main = "worker.js"
+compatibility_date = "2026-11-19"
+workers_dev = true
+
+# index_html.js is generated from index.html; it is not committed.
+[build]
+command = "node scripts/embed-html.mjs"
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+# Existing production D1 database. Do not recreate. Schema: user_state(user_email, state_json, updated_at).
+[[d1_databases]]
+binding = "DB"
+database_name = "stint"
+database_id = "244d0323-fd12-4a16-9898-e31c60134ced"
+
+# Cloudflare Access (team "norrios") application audience and team domain.
+[vars]
+ACCESS_AUD = "eb46df0f0bf46357b216066c2a7ad6ff7b4bf363a90c7b4cfb72eb9d69d07544"
+ACCESS_TEAM_DOMAIN = "https://norrios.cloudflareaccess.com"
