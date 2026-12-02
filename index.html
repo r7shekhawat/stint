@@ -43,7 +43,7 @@
 body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 15px; line-height: 1.35; -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
 button:disabled { opacity: 0.4; cursor: default; }
-input { font: inherit; color: inherit; }
+input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 h1, h2, p, ul { margin: 0; }
 ul { padding: 0; list-style: none; }
@@ -147,6 +147,29 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
 .copybox p { color: var(--fg2); font-size: 13px; }
 .copybox textarea { width: 100%; height: 120px; border: 0; border-radius: 8px; background: var(--card); color: var(--fg); padding: 8px; font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
 
+/* manual entry sheet: bottom sheet on phones, centered modal on wide screens */
+.sheet-back { position: fixed; inset: 0; z-index: 30; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0.4); }
+.sheet { width: 100%; max-width: 520px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--card); border-radius: 20px 20px 0 0; padding: 8px 18px calc(18px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 12px; }
+.grab { width: 36px; height: 5px; border-radius: 3px; background: var(--stub); margin: 0 auto; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sheet-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.sheet-head .pill { height: 36px; }
+.fld { display: grid; gap: 4px; min-width: 0; }
+.fld > span { color: var(--fg2); font-size: 13px; font-weight: 600; }
+.fld input, .fld select { width: 100%; min-width: 0; height: 44px; border: 0; border-radius: 12px; background: var(--fill); padding: 0 12px; font-size: 16px; -webkit-appearance: none; appearance: none; text-align: left; }
+.fld input[type="date"], .fld input[type="time"] { display: block; line-height: 44px; }
+.fld select { background-image: linear-gradient(45deg, transparent 50%, var(--fg2) 50%), linear-gradient(135deg, var(--fg2) 50%, transparent 50%); background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.sheet .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.sheet .seg button { min-height: 40px; font-size: 14px; }
+.preview { color: var(--fg2); font-size: 13px; font-variant-numeric: tabular-nums; min-height: 18px; }
+.err { background: var(--danger-bg); color: var(--danger); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
+.save-btn { height: 50px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 17px; font-weight: 600; width: 100%; }
+.note { color: var(--fg2); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.sheet-open, html.sheet-open body { overflow: hidden; }
+@media (min-width: 560px) { .sheet-back { align-items: center; } .sheet { border-radius: 20px; padding-bottom: 18px; } .grab { display: none; } }
+@media (pointer: coarse) { .icon { width: 40px; height: 40px; } .play { width: 40px; height: 40px; } .confirm { height: 36px; } .pill { height: 36px; } }
+
 .toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; max-width: calc(100% - 32px); text-align: center; z-index: 20; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .ring .arc, .toast { transition: none; } }
@@ -212,6 +235,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
         <div class="card-head">
           <h2>Log</h2>
           <div class="btns">
+            <button type="button" class="pill" id="addEntryBtn">Add entry</button>
             <button type="button" class="pill fill" id="exportBtn">Export CSV</button>
             <button type="button" class="pill" id="exportJsonBtn">Export JSON</button>
             <button type="button" class="pill" id="importJsonBtn">Import JSON</button>
@@ -233,6 +257,33 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
   </div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet-back" id="sheetBack" hidden>
+  <form class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" autocomplete="off" novalidate>
+    <div class="grab"></div>
+    <div class="sheet-head">
+      <h2 id="sheetTitle">Add time</h2>
+      <button type="button" class="pill" id="sheetCancel">Cancel</button>
+    </div>
+    <label class="fld"><span>Task</span><select id="fTask"></select></label>
+    <label class="fld"><span>Date</span><input type="date" id="fDate"></label>
+    <div class="seg" id="fModeSeg" role="group" aria-label="How to enter time">
+      <button type="button" data-v="range" aria-pressed="true">Start and end</button>
+      <button type="button" data-v="dur" aria-pressed="false">Duration</button>
+    </div>
+    <div class="row2">
+      <label class="fld"><span>Start time</span><input type="time" id="fStart"></label>
+      <label class="fld" id="fEndWrap"><span>End time</span><input type="time" id="fEnd"></label>
+      <div class="row2" id="fDurWrap" hidden>
+        <label class="fld"><span>Hours</span><input type="number" id="fH" min="0" max="24" step="1" inputmode="numeric" placeholder="0"></label>
+        <label class="fld"><span>Minutes</span><input type="number" id="fM" min="0" max="59" step="1" inputmode="numeric" placeholder="0"></label>
+      </div>
+    </div>
+    <p class="preview" id="fPreview" aria-live="polite"></p>
+    <label class="fld"><span>Note (optional)</span><input type="text" id="fNote" maxlength="200" placeholder="What did you work on?"></label>
+    <p class="err" id="fErr" role="alert" hidden></p>
+    <button type="submit" class="save-btn" id="fSave">Save</button>
+  </form>
+</div>
 
 <script>
 (function () {
@@ -250,6 +301,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     play: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>',
     stop: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>',
     pause: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     pen: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
     trash: '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
   };
@@ -302,6 +354,8 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
       if (Array.isArray(o.sessions)) d.sessions = o.sessions.filter(function (s) { return s && isFinite(s.start) && isFinite(s.end) && s.end > s.start; }).map(function (s) {
         var row = { id: String(s.id || uid()), taskId: String(s.taskId || ''), name: String(s.name || 'Task').slice(0, 60), start: +s.start, end: +s.end };
         if (s.mode) row.mode = String(s.mode);
+        var n = typeof s.note === 'string' ? s.note.trim().slice(0, 200) : '';
+        if (n) row.note = n;
         return row;
       });
       d.selected = o.selected && d.tasks.some(function (t) { return t.id === o.selected; }) ? o.selected : null;
@@ -540,6 +594,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
         : '<button type="button" class="icon" data-act="del-task" aria-label="Delete ' + esc(t.name) + '">' + ICON.trash + '</button>';
       return '<li class="task' + (sel ? ' sel' : '') + (run ? ' run' : '') + '" data-id="' + t.id + '">' + left +
         '<button type="button" class="play" data-act="toggle" aria-label="' + (run ? 'Pause ' : 'Start ') + esc(t.name) + '">' + (run ? ICON.pause : ICON.play) + '</button>' +
+        '<button type="button" class="icon" data-act="add-time" aria-label="Add time to ' + esc(t.name) + '">' + ICON.plus + '</button>' +
         '<button type="button" class="icon" data-act="rename" aria-label="Rename ' + esc(t.name) + '">' + ICON.pen + '</button>' + del + '</li>';
     }).join('');
     if (editingId) { var inp = $('renameInput'); if (inp) { inp.focus(); inp.select(); } }
@@ -590,7 +645,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     var tm = taskMap();
     var list = S.sessions.slice().sort(function (a, b) { return b.start - a.start; });
     $('exportBtn').disabled = !list.length;
-    if (!list.length) { $('logList').innerHTML = '<li class="empty">No sessions yet. Start a task, then pause it to see it here.</li>'; $('moreBtn').hidden = true; return; }
+    if (!list.length) { $('logList').innerHTML = '<li class="empty">No sessions yet. Start a task, then pause it, or use Add entry to log time by hand.</li>'; $('moreBtn').hidden = true; return; }
     var tf = { hour: 'numeric', minute: '2-digit' };
     $('logList').innerHTML = list.slice(0, logLimit).map(function (s) {
       var t = tm[s.taskId], a = new Date(s.start), b = new Date(s.end);
@@ -598,7 +653,8 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
         ? '<button type="button" class="confirm" data-act="del-session">Delete</button>'
         : '<button type="button" class="icon" data-act="del-session" aria-label="Delete this entry">' + ICON.trash + '</button>';
       return '<li class="lrow" data-sid="' + s.id + '"><i class="dot" style="background:' + (t ? 'var(--c' + t.c + ')' : 'var(--stub)') + '"></i><div class="ltx"><b>' + esc(sessionName(s, tm)) + '</b><small>' +
-        a.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + a.toLocaleTimeString([], tf) + ' to ' + b.toLocaleTimeString([], tf) + '</small></div><span class="dur">' + fmtShort(s.end - s.start) + '</span>' + del + '</li>';
+        a.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + a.toLocaleTimeString([], tf) + ' to ' + b.toLocaleTimeString([], tf) + '</small>' + (s.note ? '<span class="note">' + esc(s.note) + '</span>' : '') + '</div><span class="dur">' + fmtShort(s.end - s.start) + '</span>' +
+        '<button type="button" class="icon" data-act="edit-session" aria-label="Edit this entry">' + ICON.pen + '</button>' + del + '</li>';
     }).join('');
     $('moreBtn').hidden = list.length <= logLimit;
   }
@@ -645,6 +701,108 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     if (++tickN % 40 === 0) renderDash();
   }
 
+  /* ---------- manual entries: add and edit ---------- */
+  var MAX_ENTRY = 24 * 3600000;
+  var sheetFor = null, sheetMode = 'range', sheetOpener = null;
+  function hm(ms) { var d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function parseAt(dateStr, timeStr) {
+    var d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || ''), t = /^(\d{2}):(\d{2})/.exec(timeStr || '');
+    if (!d || !t) return NaN;
+    var ms = new Date(+d[1], +d[2] - 1, +d[3], +t[1], +t[2], 0, 0).getTime();
+    return ms;
+  }
+  // Reads the form and returns { ok, start, end, taskId, note } or { error }.
+  function readSheet() {
+    var taskId = $('fTask').value, date = $('fDate').value, startStr = $('fStart').value;
+    var edit = sheetFor ? S.sessions.filter(function (x) { return x.id === sheetFor; })[0] : null;
+    if (sheetFor && !edit) return { error: 'This entry no longer exists. Close and try again.' };
+    if (!taskById(taskId)) return { error: 'Pick a task.' };
+    if (!date) return { error: 'Pick a date.' };
+    if (!startStr) return { error: 'Pick a start time.' };
+    var start = parseAt(date, startStr), end;
+    if (isNaN(start)) return { error: 'That date or start time is not valid.' };
+    if (edit && startStr === hm(edit.start) && date === ymd(new Date(edit.start))) start = edit.start; // keep original seconds
+    if (sheetMode === 'range') {
+      if (!$('fEnd').value) return { error: 'Pick an end time.' };
+      end = parseAt(date, $('fEnd').value);
+      if (isNaN(end)) return { error: 'That end time is not valid.' };
+      if (edit && $('fEnd').value === hm(edit.end) && date === ymd(new Date(edit.end))) end = edit.end;
+      if (end <= start) return { error: 'End time must be after the start time. For an entry that runs past midnight, use Duration.' };
+    } else {
+      var h = $('fH').value.trim() === '' ? 0 : Number($('fH').value), m = $('fM').value.trim() === '' ? 0 : Number($('fM').value);
+      if (!isFinite(h) || !isFinite(m) || h < 0 || m < 0) return { error: 'Duration cannot be negative.' };
+      if (h % 1 || m % 1) return { error: 'Use whole hours and minutes.' };
+      if (h * 60 + m <= 0) return { error: 'Duration must be longer than zero.' };
+      end = start + (h * 60 + m) * 60000;
+    }
+    if (end - start > MAX_ENTRY) return { error: 'An entry can be at most 24 hours.' };
+    if (end > now()) return { error: "The end time can't be in the future." };
+    var t = now(), clash = S.tasks.filter(function (k) { return k.startedAt && start < t && end > k.startedAt; })[0];
+    if (clash) return { error: 'This overlaps ' + clash.name + ', which has been running since ' + new Date(clash.startedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '. Pause it first, or end this entry before then.' };
+    return { ok: true, start: start, end: end, taskId: taskId, note: $('fNote').value.trim().slice(0, 200) };
+  }
+  function updatePreview() {
+    var r = readSheet(), el = $('fPreview'), er = $('fErr');
+    er.hidden = true;
+    el.textContent = r.ok ? 'Duration: ' + fmtShort(r.end - r.start) + ' · ' + new Date(r.start).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' to ' + new Date(r.end).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+  }
+  function setSheetMode(m) {
+    sheetMode = m;
+    $('fModeSeg').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === m)); });
+    $('fEndWrap').hidden = m !== 'range'; $('fDurWrap').hidden = m !== 'dur';
+  }
+  function openSheet(sessionId, taskId) {
+    if (!S.tasks.length) { toast('Add a task first'); return; }
+    var edit = sessionId ? S.sessions.filter(function (x) { return x.id === sessionId; })[0] : null;
+    if (sessionId && !edit) return;
+    sheetFor = edit ? edit.id : null; sheetOpener = document.activeElement;
+    $('sheetTitle').textContent = edit ? 'Edit entry' : 'Add time';
+    $('fSave').textContent = edit ? 'Save changes' : 'Save entry';
+    var opts = S.tasks.map(function (t) { return '<option value="' + t.id + '">' + esc(t.name) + '</option>'; }).join('');
+    $('fTask').innerHTML = opts;
+    $('fTask').value = edit ? (taskById(edit.taskId) ? edit.taskId : S.tasks[0].id) : (taskId || S.selected || S.tasks[0].id);
+    var today = ymd(new Date());
+    $('fDate').max = today;
+    if (edit) {
+      $('fDate').value = ymd(new Date(edit.start)); $('fStart').value = hm(edit.start); $('fEnd').value = hm(edit.end);
+      $('fNote').value = edit.note || '';
+      var mins = Math.round((edit.end - edit.start) / 60000);
+      $('fH').value = String(Math.floor(mins / 60)); $('fM').value = String(mins % 60);
+    } else {
+      var n = new Date(); n.setSeconds(0, 0);
+      var e = n.getTime(), st = Math.max(e - 3600000, dayRange(0)[0]);
+      $('fDate').value = today; $('fEnd').value = hm(e); $('fStart').value = hm(st);
+      $('fNote').value = ''; $('fH').value = ''; $('fM').value = '';
+    }
+    setSheetMode(edit && ymd(new Date(edit.start)) !== ymd(new Date(edit.end)) ? 'dur' : 'range'); // entries that cross midnight edit by duration
+    $('fErr').hidden = true; updatePreview();
+    $('sheetBack').hidden = false; document.documentElement.classList.add('sheet-open');
+    $('fTask').focus();
+  }
+  function closeSheet() {
+    if ($('sheetBack').hidden) return;
+    $('sheetBack').hidden = true; document.documentElement.classList.remove('sheet-open'); sheetFor = null;
+    if (sheetOpener && sheetOpener.focus && document.body.contains(sheetOpener)) { try { sheetOpener.focus(); } catch (e) {} }
+    sheetOpener = null;
+  }
+  function saveSheet() {
+    var r = readSheet();
+    if (!r.ok) { $('fErr').textContent = r.error; $('fErr').hidden = false; return; }
+    var t = taskById(r.taskId);
+    if (sheetFor) {
+      var s = S.sessions.filter(function (x) { return x.id === sheetFor; })[0];
+      s.taskId = r.taskId; s.name = t.name; s.start = r.start; s.end = r.end;
+      if (r.note) s.note = r.note; else delete s.note;
+    } else {
+      var x = { id: uid(), taskId: r.taskId, name: t.name, start: r.start, end: r.end };
+      if (r.note) x.note = r.note;
+      S.sessions.push(x);
+    }
+    var was = sheetFor;
+    persist(); closeSheet(); renderAll();
+    toast((was ? 'Entry updated: ' : 'Added ') + fmtShort(r.end - r.start) + ' to ' + t.name);
+  }
+
   /* ---------- CSV ---------- */
   function csvCell(v) {
     var s = String(v == null ? '' : v);
@@ -653,10 +811,10 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
   }
   function buildCsv() {
     var tm = taskMap();
-    var rows = [['Date', 'Task', 'Start', 'End', 'Duration (h:mm:ss)', 'Minutes']];
+    var rows = [['Date', 'Task', 'Start', 'End', 'Duration (h:mm:ss)', 'Minutes', 'Note']];
     S.sessions.slice().sort(function (a, b) { return a.start - b.start; }).forEach(function (s) {
       var a = new Date(s.start), b = new Date(s.end);
-      rows.push([ymd(a), sessionName(s, tm), ymd(a) + ' ' + hms24(a), ymd(b) + ' ' + hms24(b), fmtHMS(s.end - s.start), ((s.end - s.start) / 60000).toFixed(2)]);
+      rows.push([ymd(a), sessionName(s, tm), ymd(a) + ' ' + hms24(a), ymd(b) + ' ' + hms24(b), fmtHMS(s.end - s.start), ((s.end - s.start) / 60000).toFixed(2), s.note || '']);
     });
     return '﻿' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
   }
@@ -739,6 +897,7 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
     var a = b.dataset.act;
     if (a === 'pick') { S.selected = id; persist(); renderTimer(); renderTasks(); tick(); }
     else if (a === 'toggle') { var cur = taskById(id); if (cur && cur.startedAt) pauseTask(id); else startTask(id); }
+    else if (a === 'add-time') { openSheet(null, id); }
     else if (a === 'rename') { editingId = id; renderTasks(); }
     else if (a === 'del-task') { if (confirmKey === 't:' + id) deleteTask(id); else { askConfirm('t:' + id); renderTasks(); } }
   });
@@ -756,13 +915,23 @@ h1 { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.
   });
   $('taskList').addEventListener('focusout', function (e) { if (e.target.id === 'renameInput') commitRename(true); });
   $('logList').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-act="del-session"]'); if (!b) return;
+    var b = e.target.closest('[data-act]'); if (!b) return;
     var li = b.closest('.lrow'); var id = li && li.dataset.sid; if (!id) return;
+    if (b.dataset.act === 'edit-session') { openSheet(id); return; }
+    if (b.dataset.act !== 'del-session') return;
     if (confirmKey === 's:' + id) {
       S.sessions = S.sessions.filter(function (s) { return s.id !== id; });
       confirmKey = null; persist(); renderAll();
     } else { askConfirm('s:' + id); renderLog(); }
   });
+  $('addEntryBtn').addEventListener('click', function () { openSheet(null); });
+  $('sheet').addEventListener('submit', function (e) { e.preventDefault(); saveSheet(); });
+  $('sheet').addEventListener('input', updatePreview);
+  $('sheet').addEventListener('change', updatePreview);
+  $('fModeSeg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; setSheetMode(b.dataset.v); updatePreview(); });
+  $('sheetCancel').addEventListener('click', closeSheet);
+  $('sheetBack').addEventListener('click', function (e) { if (e.target === $('sheetBack')) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
   $('moreBtn').addEventListener('click', function () { logLimit += 30; renderLog(); });
   $('exportBtn').addEventListener('click', exportCsv);
   $('exportJsonBtn').addEventListener('click', exportJson);
